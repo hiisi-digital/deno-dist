@@ -16,7 +16,7 @@
 import type { TemplateInsertionMode, TemplateMarker, TemplateVariables } from "./types.ts";
 import { TemplateError } from "./types.ts";
 
-import { env, isNotFound, readText } from "@hiisi/shimp";
+import { env } from "@hiisi/shimp";
 // =============================================================================
 // Types
 // =============================================================================
@@ -175,13 +175,6 @@ export function parseVariable(variableText: string): ParsedVariable {
   }
 
   return result;
-}
-
-/**
- * Clear the parse variable cache. Useful for testing.
- */
-export function clearParseVariableCache(): void {
-  parseVariableCache.clear();
 }
 
 /**
@@ -497,28 +490,6 @@ function findSingleMarkers(
 // =============================================================================
 // Template Processing
 // =============================================================================
-
-/**
- * Load a template file and resolve its variables.
- *
- * @param path Path to template file
- * @param variables Variable context
- * @returns Processed template content
- */
-export async function loadTemplate(
-  path: string,
-  variables: TemplateVariables,
-): Promise<string> {
-  try {
-    const content = await readText(path);
-    return resolveVariables(content, variables);
-  } catch (error) {
-    if (isNotFound(error)) {
-      throw new TemplateError(`Template file not found: ${path}`);
-    }
-    throw new TemplateError(`Failed to load template: ${path} - ${String(error)}`);
-  }
-}
 
 /**
  * Process a file by replacing template markers with template content.

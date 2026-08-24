@@ -29,43 +29,16 @@ import { dirname, fromFileUrl, join } from "@std/path";
 import { binOf, makeRunnable, SHEBANG } from "../src/plugins/utils.ts";
 import { DNT_VERSION } from "../src/plugins/deno_to_node.ts";
 import { cliArgs } from "./_cli.ts";
+import { copyTree, type Ran, run } from "./helpers.ts";
 
 const REPO_ROOT = dirname(dirname(fromFileUrl(import.meta.url)));
 const FIXTURE_DIR = join(REPO_ROOT, "tests", "fixtures", "command");
 
-interface RunResult {
-  readonly success: boolean;
-  readonly code: number;
-  readonly stdout: string;
-  readonly stderr: string;
-}
-
-async function run(cmd: string, args: readonly string[], cwd: string): Promise<RunResult> {
-  const { success, code, stdout, stderr } = await new Deno.Command(cmd, {
-    args: [...args],
-    cwd,
-    stdout: "piped",
-    stderr: "piped",
-  }).output();
-  const decoder = new TextDecoder();
-  return { success, code, stdout: decoder.decode(stdout), stderr: decoder.decode(stderr) };
-}
-
-function assertRan(result: RunResult, what: string): void {
+function assertRan(result: Ran, what: string): void {
   assert(
-    result.success,
+    result.ok,
     `${what} failed\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
   );
-}
-
-async function copyTree(from: string, to: string): Promise<void> {
-  await Deno.mkdir(to, { recursive: true });
-  for await (const entry of Deno.readDir(from)) {
-    const src = join(from, entry.name);
-    const dest = join(to, entry.name);
-    if (entry.isDirectory) await copyTree(src, dest);
-    else await Deno.copyFile(src, dest);
-  }
 }
 
 async function readJson(path: string): Promise<Record<string, unknown>> {

@@ -172,7 +172,7 @@ describe("parseDistConfig", () => {
         node: {
           runtime: "node",
           publish: {
-            registry: "npm",
+            registries: ["npm"],
             provenance: true,
             access: "public",
             command: "npm publish",
@@ -181,7 +181,7 @@ describe("parseDistConfig", () => {
       },
     });
     const config = parseDistConfig(content);
-    assertEquals(config.distributions["node"].publish?.registry, "npm");
+    assertEquals(config.distributions["node"].publish?.registries, ["npm"]);
     assertEquals(config.distributions["node"].publish?.provenance, true);
     assertEquals(config.distributions["node"].publish?.access, "public");
     assertEquals(config.distributions["node"].publish?.command, "npm publish");

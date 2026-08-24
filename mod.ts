@@ -92,7 +92,6 @@ export type {
   GraphExecutionResult,
   LogFunctions,
   PipelineOptions,
-  PipelinePhase,
   PipelineResult,
   Plugin,
   PluginConfig,

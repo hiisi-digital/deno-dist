@@ -164,8 +164,11 @@ function parseCliArgs(args: string[]): CliArgs {
       all: parsed.all ?? false,
       dryRun: parsed["dry-run"] ?? false,
       config: parsed.config ?? "deno.json",
-      tag: parsed.tag ?? "",
-      notes: parsed.notes ?? "",
+      // Absent, not empty. Both are declared optional and an empty string is a
+      // value a caller could have meant, so defaulting to one loses the
+      // difference between "no tag given" and "the empty tag".
+      ...(parsed.tag === undefined ? {} : { tag: parsed.tag }),
+      ...(parsed.notes === undefined ? {} : { notes: parsed.notes }),
     },
     scope,
   };

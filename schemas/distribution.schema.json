@@ -4,11 +4,17 @@
   "title": "Deno Dist Distribution Configuration Schema",
   "description": "Schema for a single distribution target configuration",
   "type": "object",
-  "required": ["runtime"],
+  "required": [
+    "runtime"
+  ],
   "properties": {
     "runtime": {
       "type": "string",
-      "enum": ["deno", "node", "bun"],
+      "enum": [
+        "deno",
+        "node",
+        "bun"
+      ],
       "description": "Target runtime identifier"
     },
     "versions": {
@@ -85,8 +91,11 @@
   "additionalProperties": false,
   "$defs": {
     "inlinePluginConfig": {
+      "description": "A plugin given inline, with the options it should run under.",
       "type": "object",
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "properties": {
         "id": {
           "type": "string",
@@ -106,6 +115,7 @@
       "additionalProperties": false
     },
     "testConfig": {
+      "description": "How a distribution's tests are run: the command, any setup, a timeout and the environment.",
       "type": "object",
       "properties": {
         "command": {
@@ -140,6 +150,7 @@
       "additionalProperties": false
     },
     "publishConfig": {
+      "description": "Where and how a distribution publishes: the registries it goes to, whether provenance is attested, and what the publish command is.",
       "type": "object",
       "properties": {
         "registries": {
@@ -157,11 +168,6 @@
           },
           "description": "Registries to publish to. Supports multiple registries per distribution."
         },
-        "registry": {
-          "type": "string",
-          "description": "DEPRECATED: Use 'registries' instead. Single registry to publish to.",
-          "deprecated": true
-        },
         "provenance": {
           "type": "boolean",
           "default": false,
@@ -169,7 +175,10 @@
         },
         "access": {
           "type": "string",
-          "enum": ["public", "restricted"],
+          "enum": [
+            "public",
+            "restricted"
+          ],
           "default": "public",
           "description": "Access level for the published package"
         },
@@ -186,8 +195,11 @@
       "additionalProperties": false
     },
     "registryConfig": {
+      "description": "One registry a distribution publishes to, with any options that registry takes.",
       "type": "object",
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "properties": {
         "id": {
           "type": "string",
@@ -207,6 +219,7 @@
       "additionalProperties": false
     },
     "releaseNotesConfig": {
+      "description": "How release notes are produced: a template, whether to generate them, and what to include or leave out.",
       "type": "object",
       "properties": {
         "template": {
@@ -215,7 +228,12 @@
         },
         "generate": {
           "type": "string",
-          "enum": ["conventional", "changelog", "git-log", "custom"],
+          "enum": [
+            "conventional",
+            "changelog",
+            "git-log",
+            "custom"
+          ],
           "description": "Method to generate release notes"
         },
         "include": {

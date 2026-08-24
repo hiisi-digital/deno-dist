@@ -1,84 +1,46 @@
 {
   "version": "5",
   "specifiers": {
-    "jsr:@david/code-block-writer@^13.0.3": "13.0.3",
-    "jsr:@deno/dnt@0.43.2": "0.43.2",
     "jsr:@hiisi/flash-freeze@~0.1.1": "0.1.2",
-    "jsr:@hiisi/viola-cli@~0.3.1": "0.3.1",
-    "jsr:@hiisi/viola@0.3": "0.3.1",
-    "jsr:@std/assert@1": "1.0.16",
-    "jsr:@std/assert@^1.0.15": "1.0.16",
-    "jsr:@std/cli@1": "1.0.24",
-    "jsr:@std/fmt@1": "1.0.10",
-    "jsr:@std/fs@1": "1.0.20",
-    "jsr:@std/internal@^1.0.12": "1.0.12",
+    "jsr:@hiisi/tgts@0.2.0-alpha.1": "0.2.0-alpha.1",
+    "jsr:@std/assert@1": "1.0.19",
+    "jsr:@std/assert@^1.0.19": "1.0.19",
+    "jsr:@std/cli@1": "1.0.32",
+    "jsr:@std/fs@1": "1.0.24",
+    "jsr:@std/internal@^1.0.12": "1.0.14",
+    "jsr:@std/internal@^1.0.14": "1.0.14",
     "jsr:@std/json@^1.0.2": "1.0.2",
     "jsr:@std/jsonc@1": "1.0.2",
-    "jsr:@std/path@1": "1.1.3",
-    "jsr:@std/path@^1.1.3": "1.1.3",
-    "jsr:@std/testing@1": "1.0.16",
-    "jsr:@ts-morph/bootstrap@0.29": "0.29.0",
-    "jsr:@ts-morph/common@0.29": "0.29.0",
+    "jsr:@std/path@1": "1.1.6",
+    "jsr:@std/path@^1.1.5": "1.1.6",
+    "jsr:@std/testing@1": "1.0.20",
     "npm:web-tree-sitter@0.22.6": "0.22.6"
   },
   "jsr": {
-    "@david/code-block-writer@13.0.3": {
-      "integrity": "f98c77d320f5957899a61bfb7a9bead7c6d83ad1515daee92dbacc861e13bb7f"
-    },
-    "@deno/dnt@0.43.2": {
-      "integrity": "8068703a782f389d9fcb4ead32809ca666d3b088262a23f1d9016cbc9af5d37f",
-      "dependencies": [
-        "jsr:@david/code-block-writer",
-        "jsr:@std/fmt",
-        "jsr:@std/fs",
-        "jsr:@std/path@1",
-        "jsr:@ts-morph/bootstrap"
-      ]
-    },
     "@hiisi/flash-freeze@0.1.2": {
       "integrity": "0bd1f966675347f136d4eb2c1324a7d79deb54fa6ee4a73874b718883d7c25c0"
     },
-    "@hiisi/viola@0.3.1": {
-      "integrity": "bfb2791c9037079de49494ff37f10d042ece94b99e0f173982fa5381a1e419af",
+    "@hiisi/tgts@0.2.0-alpha.1": {
+      "integrity": "5f31369674cd9d39684c2a5c8cf09fe06fdb0bfb3d4250502183cce51ffe9e0e"
+    },
+    "@std/assert@1.0.19": {
+      "integrity": "eaada96ee120cb980bc47e040f82814d786fe8162ecc53c91d8df60b8755991e",
       "dependencies": [
-        "jsr:@hiisi/flash-freeze",
-        "jsr:@std/fs",
-        "jsr:@std/path@1",
-        "npm:web-tree-sitter"
+        "jsr:@std/internal@^1.0.12"
       ]
     },
-    "@hiisi/viola-cli@0.3.1": {
-      "integrity": "0d86925e9763392e9882e218917fd8c8ee5c62849bf5464e1bc3e6fbf88b8eea",
+    "@std/cli@1.0.32": {
+      "integrity": "188b3a100d6202d64e3f5bd3d799c7fa4f6d77f92cc65eb7f641c1fa0aa92a66"
+    },
+    "@std/fs@1.0.24": {
+      "integrity": "f3061b45b81673a2bece689da041df32d174be064c89eb6397fb5718d3fb7877",
       "dependencies": [
-        "jsr:@hiisi/viola",
-        "jsr:@std/cli",
-        "jsr:@std/path@1"
+        "jsr:@std/internal@^1.0.14",
+        "jsr:@std/path@^1.1.5"
       ]
     },
-    "@std/assert@1.0.16": {
-      "integrity": "6a7272ed1eaa77defe76e5ff63ca705d9c495077e2d5fd0126d2b53fc5bd6532",
-      "dependencies": [
-        "jsr:@std/internal"
-      ]
-    },
-    "@std/cli@1.0.24": {
-      "integrity": "b655a5beb26aa94f98add6bc8889f5fb9bc3ee2cc3fc954e151201f4c4200a5e",
-      "dependencies": [
-        "jsr:@std/internal"
-      ]
-    },
-    "@std/fmt@1.0.10": {
-      "integrity": "90dfba288802ac6de82fb31d0917eb9e4450b9925b954d5e51fc29ac07419db5"
-    },
-    "@std/fs@1.0.20": {
-      "integrity": "e953206aae48d46ee65e8783ded459f23bec7dd1f3879512911c35e5484ea187",
-      "dependencies": [
-        "jsr:@std/internal",
-        "jsr:@std/path@^1.1.3"
-      ]
-    },
-    "@std/internal@1.0.12": {
-      "integrity": "972a634fd5bc34b242024402972cd5143eac68d8dffaca5eaa4dba30ce17b027"
+    "@std/internal@1.0.14": {
+      "integrity": "291516b3d4c35024d6ffbc0a9df5bf4c64116e05b50012cf846710152d2ffdf7"
     },
     "@std/json@1.0.2": {
       "integrity": "d9e5497801c15fb679f55a2c01c7794ad7a5dfda4dd1bebab5e409cb5e0d34d4"
@@ -89,30 +51,17 @@
         "jsr:@std/json"
       ]
     },
-    "@std/path@1.1.3": {
-      "integrity": "b015962d82a5e6daea980c32b82d2c40142149639968549c649031a230b1afb3",
+    "@std/path@1.1.6": {
+      "integrity": "c68485c2a4dfbb5ae3cc74fae4e8c4e5d874cf8a8ed12927917235c758b46cbe",
       "dependencies": [
-        "jsr:@std/internal"
+        "jsr:@std/internal@^1.0.14"
       ]
     },
-    "@std/testing@1.0.16": {
-      "integrity": "a917ffdeb5924c9be436dc78bc32e511760e14d3a96e49c607fc5ecca86d0092",
+    "@std/testing@1.0.20": {
+      "integrity": "21380ed438672762e4ec549cbf4fe41c5b68f5598773a30b64abe7375513e721",
       "dependencies": [
-        "jsr:@std/assert@^1.0.15",
-        "jsr:@std/internal"
-      ]
-    },
-    "@ts-morph/bootstrap@0.29.0": {
-      "integrity": "69f9b1b42b03423308a9f623f924174181ef20f6f2a8771799f216f561b9b7a6",
-      "dependencies": [
-        "jsr:@ts-morph/common"
-      ]
-    },
-    "@ts-morph/common@0.29.0": {
-      "integrity": "14e8f44c5e4297628cf756aed071787dc026c493e36c1cc29ce49dc95e493f8f",
-      "dependencies": [
-        "jsr:@std/fs",
-        "jsr:@std/path@1"
+        "jsr:@std/assert@^1.0.19",
+        "jsr:@std/internal@^1.0.14"
       ]
     }
   },
@@ -123,7 +72,10 @@
   },
   "workspace": {
     "dependencies": [
-      "jsr:@hiisi/shimp@0.1",
+      "jsr:@hiisi/shimp@0.2",
+      "jsr:@hiisi/viola-default-lints@0.4",
+      "jsr:@hiisi/viola-grammar-ts@0.4",
+      "jsr:@hiisi/viola@0.4",
       "jsr:@std/assert@1",
       "jsr:@std/cli@1",
       "jsr:@std/fs@1",
@@ -132,10 +84,13 @@
       "jsr:@std/testing@1"
     ],
     "links": {
-      "jsr:@hiisi/cfg-ts@0.1.1": {
+      "jsr:@hiisi/cfg-ts@0.2.0": {
         "dependencies": [
-          "jsr:@hiisi/ft-flags@~0.1.2",
+          "jsr:@hiisi/ft-flags@~0.2.1",
           "jsr:@hiisi/tgts@0.2",
+          "jsr:@hiisi/viola-default-lints@0.4",
+          "jsr:@hiisi/viola-grammar-ts@0.4",
+          "jsr:@hiisi/viola@0.4",
           "jsr:@std/assert@1",
           "jsr:@std/path@1",
           "jsr:@std/testing@1",
@@ -144,6 +99,9 @@
       },
       "jsr:@hiisi/ft-flags@0.2.1": {
         "dependencies": [
+          "jsr:@hiisi/viola-default-lints@0.4",
+          "jsr:@hiisi/viola-grammar-ts@0.4",
+          "jsr:@hiisi/viola@0.4",
           "jsr:@std/assert@1",
           "jsr:@std/testing@1"
         ]
@@ -151,14 +109,20 @@
       "jsr:@hiisi/onlywhen@0.7.0": {
         "dependencies": [
           "jsr:@hiisi/tgts@0.2.0-alpha.1",
+          "jsr:@hiisi/viola-default-lints@0.4",
+          "jsr:@hiisi/viola-grammar-ts@0.4",
+          "jsr:@hiisi/viola@0.4",
           "jsr:@std/assert@1",
           "jsr:@std/path@1",
           "jsr:@std/testing@1"
         ]
       },
-      "jsr:@hiisi/shimp@0.1.1": {
+      "jsr:@hiisi/shimp@0.2.0": {
         "dependencies": [
-          "jsr:@hiisi/onlywhen@~0.5.3",
+          "jsr:@hiisi/onlywhen@0.7",
+          "jsr:@hiisi/viola-default-lints@0.4",
+          "jsr:@hiisi/viola-grammar-ts@0.4",
+          "jsr:@hiisi/viola@0.4",
           "jsr:@std/assert@1",
           "jsr:@std/testing@1"
         ]
@@ -166,8 +130,42 @@
       "jsr:@hiisi/tgts@0.2.1": {
         "dependencies": [
           "jsr:@hiisi/flash-freeze@~0.1.1",
+          "jsr:@hiisi/viola-default-lints@0.4",
+          "jsr:@hiisi/viola-grammar-ts@0.4",
+          "jsr:@hiisi/viola@0.4",
           "jsr:@std/assert@1",
           "jsr:@std/testing@1"
+        ]
+      },
+      "jsr:@hiisi/viola-default-lints@0.4.0": {
+        "dependencies": [
+          "jsr:@hiisi/flash-freeze@0.1",
+          "jsr:@hiisi/viola-grammar-ts@0.4",
+          "jsr:@hiisi/viola@0.4",
+          "jsr:@std/assert@1",
+          "jsr:@std/fs@1",
+          "jsr:@std/path@1"
+        ]
+      },
+      "jsr:@hiisi/viola-grammar-ts@0.4.0": {
+        "dependencies": [
+          "jsr:@hiisi/viola-default-lints@0.4",
+          "jsr:@hiisi/viola@0.4",
+          "jsr:@std/assert@1",
+          "npm:tree-sitter-typescript@0.23.2",
+          "npm:web-tree-sitter@0.22.6"
+        ]
+      },
+      "jsr:@hiisi/viola@0.4.1": {
+        "dependencies": [
+          "jsr:@hiisi/flash-freeze@~0.1.1",
+          "jsr:@hiisi/viola-default-lints@0.4",
+          "jsr:@hiisi/viola-grammar-ts@0.4",
+          "jsr:@std/assert@1",
+          "jsr:@std/fs@1",
+          "jsr:@std/path@1",
+          "npm:tree-sitter-typescript@0.23.2",
+          "npm:web-tree-sitter@0.22.6"
         ]
       }
     }

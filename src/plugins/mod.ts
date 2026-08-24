@@ -566,119 +566,95 @@ function createCustomScriptPlugin(distConfig: DistributionConfig): Plugin {
 }
 
 /**
- * Run a custom script for a build phase.
+ * Run one named export of a user's script, and time it.
+ *
+ * Three copies of this existed, one per phase, differing in the export they
+ * looked for and the words in the error. Each carried the same normalisation:
+ * an object result is passed through with a duration attached, anything else
+ * counts as a bare success. Three copies meant three places for that
+ * normalisation to drift, and the phase that drifted would be the one nobody
+ * ran.
+ *
+ * @param scriptPath The module to import.
+ * @param exportName The function that module is expected to export.
+ * @param context Whatever that function is called with.
+ * @param what How to name the script in an error, e.g. "custom setup script".
  */
-async function runCustomScript(
+async function runScriptExport<T>(
+  scriptPath: string,
+  exportName: string,
+  context: unknown,
+  what: string,
+): Promise<T> {
+  const startTime = Date.now();
+  try {
+    const module = await import(scriptPath);
+    const handler = module[exportName] ?? module.default?.[exportName];
+
+    if (typeof handler !== "function") {
+      return {
+        success: false,
+        error: `Script "${scriptPath}" does not export a "${exportName}" function`,
+        durationMs: Date.now() - startTime,
+      } as unknown as T;
+    }
+
+    const result = await handler(context);
+    const durationMs = Date.now() - startTime;
+
+    // An object result is the handler's own answer, with the time added. Any
+    // other return is read as "it finished and said nothing", not as a failure.
+    if (typeof result === "object" && result !== null) {
+      return { ...result, durationMs } as T;
+    }
+    return { success: true, durationMs } as unknown as T;
+  } catch (error) {
+    return {
+      success: false,
+      error: `Failed to run ${what} "${scriptPath}": ${String(error)}`,
+      durationMs: Date.now() - startTime,
+    } as unknown as T;
+  }
+}
+
+/** Run a custom script for a build phase. */
+function runCustomScript(
   scriptPath: string,
   phase: "preprocess" | "transform" | "postprocess",
   context: PluginContext,
 ): Promise<PluginPhaseResult> {
-  const startTime = Date.now();
-
-  try {
-    const module = await import(scriptPath);
-    const handler = module[phase] ?? module.default?.[phase];
-
-    if (typeof handler !== "function") {
-      return {
-        success: false,
-        error: `Script "${scriptPath}" does not export a "${phase}" function`,
-        durationMs: Date.now() - startTime,
-      };
-    }
-
-    const result = await handler(context);
-    const durationMs = Date.now() - startTime;
-
-    // Normalize result
-    if (typeof result === "object" && result !== null) {
-      return { ...result, durationMs };
-    }
-
-    return { success: true, durationMs };
-  } catch (error) {
-    return {
-      success: false,
-      error: `Failed to run custom script "${scriptPath}": ${String(error)}`,
-      durationMs: Date.now() - startTime,
-    };
-  }
+  return runScriptExport<PluginPhaseResult>(
+    scriptPath,
+    phase,
+    context,
+    "custom script",
+  );
 }
 
-/**
- * Run a custom setup script.
- */
-async function runCustomSetupScript(
+/** Run a custom setup script. */
+function runCustomSetupScript(
   scriptPath: string,
   context: SetupContext,
 ): Promise<SetupResult> {
-  const startTime = Date.now();
-
-  try {
-    const module = await import(scriptPath);
-    const handler = module.setup ?? module.default?.setup;
-
-    if (typeof handler !== "function") {
-      return {
-        success: false,
-        error: `Script "${scriptPath}" does not export a "setup" function`,
-        durationMs: Date.now() - startTime,
-      };
-    }
-
-    const result = await handler(context);
-    const durationMs = Date.now() - startTime;
-
-    if (typeof result === "object" && result !== null) {
-      return { ...result, durationMs };
-    }
-
-    return { success: true, durationMs };
-  } catch (error) {
-    return {
-      success: false,
-      error: `Failed to run custom setup script "${scriptPath}": ${String(error)}`,
-      durationMs: Date.now() - startTime,
-    };
-  }
+  return runScriptExport<SetupResult>(
+    scriptPath,
+    "setup",
+    context,
+    "custom setup script",
+  );
 }
 
-/**
- * Run a custom release script.
- */
-async function runCustomReleaseScript(
+/** Run a custom release script. */
+function runCustomReleaseScript(
   scriptPath: string,
   context: ReleaseContext,
 ): Promise<ReleaseResult> {
-  const startTime = Date.now();
-
-  try {
-    const module = await import(scriptPath);
-    const handler = module.release ?? module.default?.release;
-
-    if (typeof handler !== "function") {
-      return {
-        success: false,
-        error: `Script "${scriptPath}" does not export a "release" function`,
-        durationMs: Date.now() - startTime,
-      };
-    }
-
-    const result = await handler(context);
-    const durationMs = Date.now() - startTime;
-
-    if (typeof result === "object" && result !== null) {
-      return { ...result, durationMs };
-    }
-
-    return { success: true, durationMs };
-  } catch (error) {
-    return {
-      success: false,
-      error: `Failed to run custom release script "${scriptPath}": ${String(error)}`,
-      durationMs: Date.now() - startTime,
-    };
-  }
+  return runScriptExport<ReleaseResult>(
+    scriptPath,
+    "release",
+    context,
+    "custom release script",
+  );
 }
 
 // =============================================================================
@@ -686,3 +662,12 @@ async function runCustomReleaseScript(
 // =============================================================================
 
 export type { Plugin, PluginContext, PluginMetadata, PluginPhaseResult };
+
+// A consumer configuring a plugin needs to name what it accepts. These were
+// exported from their own modules and reachable from nowhere, so the options
+// were public in principle and unspellable in practice.
+export type { DenoPassthroughOptions } from "./deno_passthrough.ts";
+export type { DenoToBunOptions } from "./deno_to_bun.ts";
+export type { DenoToNodeOptions, DenoToNodeShims } from "./deno_to_node.ts";
+export type { GitHubActionsOptions } from "./github_actions.ts";
+export type { DerivedDependencies, DeriveOptions } from "./utils.ts";

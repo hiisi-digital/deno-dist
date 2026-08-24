@@ -279,7 +279,7 @@ function generateReleaseWorkflow(
     string,
     {
       runtime: string;
-      publish?: { registries?: readonly unknown[]; registry?: string; provenance?: boolean };
+      publish?: { registries?: readonly unknown[]; provenance?: boolean };
     },
   ][],
   _branchName: string,
@@ -331,7 +331,12 @@ jobs:
 
     // Determine registry and publish command
     const publish = distConfig.publish;
-    const registry = publish?.registry ?? (runtime === "deno" ? "jsr" : "npm");
+    // The first registry named, or the one the runtime implies. There used to
+    // be a singular `registry` read here instead, which meant a manifest that
+    // wrote the plural got the default.
+    const first = publish?.registries?.[0];
+    const named = typeof first === "string" ? first : (first as { id?: string } | undefined)?.id;
+    const registry = named ?? (runtime === "deno" ? "jsr" : "npm");
     const provenance = publish?.provenance ?? true;
 
     yaml += `

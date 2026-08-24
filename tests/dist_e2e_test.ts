@@ -36,6 +36,7 @@
 import { assert, assertEquals, assertFalse } from "@std/assert";
 import { dirname, fromFileUrl, join, toFileUrl } from "@std/path";
 import { cliArgs } from "./_cli.ts";
+import { copyTree, type Ran, run } from "./helpers.ts";
 
 const REPO_ROOT = dirname(dirname(fromFileUrl(import.meta.url)));
 const FIXTURE_DIR = join(REPO_ROOT, "tests", "fixtures", "parity");
@@ -52,34 +53,10 @@ console.log(s.count, s.sum, s.min, s.max, s.mean);
 console.log(JSON.stringify(s));
 `;
 
-interface RunResult {
-  readonly success: boolean;
-  readonly stdout: string;
-  readonly stderr: string;
-}
-
-async function run(
-  cmd: string,
-  args: readonly string[],
-  cwd: string,
-): Promise<RunResult> {
-  const { success, stdout, stderr } = await new Deno.Command(cmd, {
-    args: [...args],
-    cwd,
-    stdout: "piped",
-    stderr: "piped",
-  }).output();
-  return {
-    success,
-    stdout: new TextDecoder().decode(stdout),
-    stderr: new TextDecoder().decode(stderr),
-  };
-}
-
 /** Fail with the process output attached, because "false" alone helps nobody. */
-function assertRan(result: RunResult, what: string): void {
+function assertRan(result: Ran, what: string): void {
   assert(
-    result.success,
+    result.ok,
     `${what} failed\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
   );
 }
@@ -301,18 +278,4 @@ async function installAndRunUnderBun(consumer: string, target: string): Promise<
   const result = await run("bun", ["main.ts"], consumer);
   assertRan(result, `bun main.ts against ${target}`);
   return result.stdout;
-}
-
-/** Recursive copy. @std/fs copy exists, but this avoids a new import surface. */
-async function copyTree(from: string, to: string): Promise<void> {
-  await Deno.mkdir(to, { recursive: true });
-  for await (const entry of Deno.readDir(from)) {
-    const src = join(from, entry.name);
-    const dest = join(to, entry.name);
-    if (entry.isDirectory) {
-      await copyTree(src, dest);
-    } else {
-      await Deno.copyFile(src, dest);
-    }
-  }
 }

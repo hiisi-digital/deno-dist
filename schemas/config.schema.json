@@ -60,11 +60,17 @@
   },
   "$defs": {
     "ciConfig": {
+      "description": "Continuous-integration settings for a distribution: which provider, where its workflow files go, and what the test and release workflows are called.",
       "type": "object",
       "properties": {
         "provider": {
           "type": "string",
-          "enum": ["github", "gitlab", "codeberg", "custom"],
+          "enum": [
+            "github",
+            "gitlab",
+            "codeberg",
+            "custom"
+          ],
           "default": "github",
           "description": "CI provider for workflow generation"
         },
@@ -107,15 +113,26 @@
     },
     "runtimeId": {
       "type": "string",
-      "enum": ["deno", "node", "bun"],
+      "enum": [
+        "deno",
+        "node",
+        "bun"
+      ],
       "description": "Supported runtime identifiers"
     },
     "phaseId": {
       "type": "string",
-      "enum": ["preprocess", "transform", "postprocess", "setup", "release"],
+      "enum": [
+        "preprocess",
+        "transform",
+        "postprocess",
+        "setup",
+        "release"
+      ],
       "description": "Pipeline phase identifiers"
     },
     "pluginReference": {
+      "description": "A plugin, named by id or given inline with its own options.",
       "oneOf": [
         {
           "type": "string",
@@ -123,7 +140,9 @@
         },
         {
           "type": "object",
-          "required": ["id"],
+          "required": [
+            "id"
+          ],
           "properties": {
             "id": {
               "type": "string",

@@ -8,7 +8,6 @@
 
 // Re-export generated schema types
 export type {
-  BuildPhaseId,
   CiConfig,
   DistConfigSchema,
   DistributionConfigSchema,
@@ -37,7 +36,6 @@ export {
 } from "./generated_types.ts";
 
 import type {
-  BuildPhaseId,
   CiConfig,
   InlinePluginConfig,
   PhaseId,
@@ -424,12 +422,6 @@ export interface DistributionConfig {
 // =============================================================================
 // Pipeline Types
 // =============================================================================
-
-/**
- * Pipeline phase identifier (for backwards compatibility).
- * @deprecated Use PhaseId from generated_types instead
- */
-export type PipelinePhase = BuildPhaseId;
 
 /**
  * Result of a complete pipeline execution.
