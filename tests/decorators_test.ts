@@ -25,38 +25,10 @@ import {
   DNT_COMPILER_OPTIONS,
   dntCompilerOptions,
 } from "../src/plugins/utils.ts";
+import { copyTree, run } from "./helpers.ts";
 
 const REPO_ROOT = dirname(dirname(fromFileUrl(import.meta.url)));
 const FIXTURE_DIR = join(REPO_ROOT, "tests", "fixtures", "decorated");
-
-interface Ran {
-  readonly success: boolean;
-  readonly stdout: string;
-  readonly stderr: string;
-}
-
-async function run(cmd: string, args: readonly string[], cwd: string): Promise<Ran> {
-  const { success, stdout, stderr } = await new Deno.Command(cmd, {
-    args: [...args],
-    cwd,
-    stdout: "piped",
-    stderr: "piped",
-  }).output();
-  const d = new TextDecoder();
-  return { success, stdout: d.decode(stdout), stderr: d.decode(stderr) };
-}
-
-async function copyTree(from: string, to: string): Promise<void> {
-  await Deno.mkdir(to, { recursive: true });
-  for await (const entry of Deno.readDir(from)) {
-    const src = join(from, entry.name);
-    const dest = join(to, entry.name);
-    if (entry.isDirectory) {
-      if (entry.name === "target") continue;
-      await copyTree(src, dest);
-    } else await Deno.copyFile(src, dest);
-  }
-}
 
 Deno.test("the forwarded set is exactly dnt's own, plus the one that is not in it", () => {
   // Pinned by name rather than sampled. An earlier version of this test asserted
@@ -129,11 +101,11 @@ Deno.test("a decorated package builds and its metadata reaches a node consumer",
   const work = await Deno.makeTempDir({ prefix: "deno_dist_decorated_" });
   const project = join(work, "decorated");
   try {
-    await copyTree(FIXTURE_DIR, project);
+    await copyTree(FIXTURE_DIR, project, ["target"]);
 
     await t.step("it builds for node", async () => {
       const result = await run(Deno.execPath(), cliArgs("build", "node"), project);
-      assert(result.success, `build failed:\n${result.stdout}${result.stderr}`);
+      assert(result.ok, `build failed:\n${result.stdout}${result.stderr}`);
     });
 
     await t.step("the design-time types the compiler emitted are in the output", async () => {
@@ -153,10 +125,10 @@ Deno.test("a decorated package builds and its metadata reaches a node consumer",
         ["install", "--no-audit", "--no-fund", `file:${join(project, "target", "node")}`],
         consumer,
       );
-      assert(install.success, `npm install failed:\n${install.stderr}`);
+      assert(install.ok, `npm install failed:\n${install.stderr}`);
 
       const ran = await run("node", ["app.mjs"], consumer);
-      assert(ran.success, `node app.mjs failed:\n${ran.stderr}`);
+      assert(ran.ok, `node app.mjs failed:\n${ran.stderr}`);
       // The values are the point. Without `emitDecoratorMetadata` this builds,
       // runs, and reports "unknown" for all three.
       assertEquals(

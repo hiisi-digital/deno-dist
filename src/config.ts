@@ -12,6 +12,7 @@ import type {
   DistributionConfig,
   PluginReference,
   PublishConfig,
+  RegistryConfig,
   ReleaseNotesConfig,
   RuntimeId,
   TestConfig,
@@ -92,6 +93,40 @@ function isValidRuntime(value: unknown): value is RuntimeId {
 /**
  * Safely convert a value to string if defined.
  */
+
+/**
+ * Read the registries a distribution publishes to.
+ *
+ * An entry is either a bare id or a `RegistryConfig`. There used to be a
+ * singular `registry` beside this, and it was the only one anything read, so a
+ * manifest writing `registries` was parsed into nothing at all. There is one
+ * field now and it is the plural.
+ */
+function toRegistries(
+  value: unknown,
+): readonly (string | RegistryConfig)[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const out: (string | RegistryConfig)[] = [];
+  for (const entry of value) {
+    if (typeof entry === "string") {
+      out.push(entry);
+      continue;
+    }
+    if (isObject(entry) && typeof entry.id === "string") {
+      out.push({
+        id: entry.id,
+        ...(isObject(entry.options) ? { options: entry.options } : {}),
+        ...(typeof entry.enabled === "boolean" ? { enabled: entry.enabled } : {}),
+      });
+      continue;
+    }
+    throw new ConfigError(
+      "each entry in `registries` is a registry id or an object with an `id`",
+    );
+  }
+  return out;
+}
+
 function toOptionalString(value: unknown): string | undefined {
   return value === undefined || value === null ? undefined : String(value);
 }
@@ -377,7 +412,7 @@ function parsePublishConfig(value: unknown): PublishConfig | undefined {
   }
   const access = value.access;
   return {
-    registry: toOptionalString(value.registry),
+    registries: toRegistries(value.registries),
     provenance: typeof value.provenance === "boolean" ? value.provenance : undefined,
     access: access === "public" || access === "restricted" ? access : undefined,
     command: toOptionalString(value.command),

@@ -13,6 +13,7 @@ import { assert, assertEquals } from "@std/assert";
 import { dirname, fromFileUrl, join } from "@std/path";
 import { entryPointsOf, npmExportsOf, selfImportsOf } from "../src/plugins/utils.ts";
 import { cliArgs } from "./_cli.ts";
+import { copyTree } from "./helpers.ts";
 
 const REPO_ROOT = dirname(dirname(fromFileUrl(import.meta.url)));
 const FIXTURE = join(REPO_ROOT, "tests", "fixtures", "subpaths");
@@ -136,17 +137,6 @@ async function importSubpath(runtime: string, distribution: string): Promise<str
   const answer = new TextDecoder().decode(run.stdout).trim();
   await Deno.remove(consumer, { recursive: true });
   return answer;
-}
-
-/** A directory copied recursively, so the build runs somewhere disposable. */
-async function copyTree(from: string, to: string): Promise<void> {
-  await Deno.mkdir(to, { recursive: true });
-  for await (const entry of Deno.readDir(from)) {
-    const source = join(from, entry.name);
-    const destination = join(to, entry.name);
-    if (entry.isDirectory) await copyTree(source, destination);
-    else await Deno.copyFile(source, destination);
-  }
 }
 
 Deno.test("self-imports come through, and only the ones npm can express", () => {

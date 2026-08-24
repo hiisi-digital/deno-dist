@@ -18,6 +18,7 @@ import { assert, assertEquals, assertFalse, assertStringIncludes } from "@std/as
 import { dirname, fromFileUrl, join } from "@std/path";
 import { deriveDependencies, importedSpecifiers, jsrToNpmName } from "../src/plugins/utils.ts";
 import { cliArgs } from "./_cli.ts";
+import { copyTree } from "./helpers.ts";
 
 const REPO_ROOT = dirname(dirname(fromFileUrl(import.meta.url)));
 const FIXTURE = join(REPO_ROOT, "tests", "fixtures", "dependent");
@@ -181,20 +182,6 @@ Deno.test("a built bun distribution installs and runs with its dependency", asyn
 
   await Deno.remove(work, { recursive: true });
 });
-
-/** A directory copied recursively, so the build runs somewhere disposable. */
-async function copyTree(from: string, to: string): Promise<void> {
-  await Deno.mkdir(to, { recursive: true });
-  for await (const entry of Deno.readDir(from)) {
-    const source = join(from, entry.name);
-    const destination = join(to, entry.name);
-    if (entry.isDirectory) {
-      await copyTree(source, destination);
-    } else {
-      await Deno.copyFile(source, destination);
-    }
-  }
-}
 
 Deno.test("only specifiers the shipped files import become dependencies", () => {
   // An import map is the whole project's and includes its tests, which are not shipped.

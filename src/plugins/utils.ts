@@ -20,6 +20,7 @@ import {
   stat,
   writeText,
 } from "@hiisi/shimp";
+export { escapeRegex } from "../template.ts";
 // =============================================================================
 // Types
 // =============================================================================
@@ -315,16 +316,6 @@ export async function tryCopyFile(
 // Text Processing
 // =============================================================================
 
-/**
- * Escape special regex characters in a string.
- *
- * @param text Text to escape
- * @returns Escaped text safe for use in RegExp
- */
-export function escapeRegex(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 // =============================================================================
 // Plugin Option Validation
 // =============================================================================
@@ -364,29 +355,39 @@ export function validateRequired(
 }
 
 /**
- * Validate that a field is a string.
+ * Check a field's type, when it is there at all.
+ *
+ * `undefined` passes: these are all optional fields, and absence is answered by
+ * whatever requires them rather than here. The three below differ only in the
+ * word and the predicate, so both live in one place; three copies were three
+ * chances for one to stop treating absence as fine.
  */
-export function validateString(
+function validateTypeOf(
   value: unknown,
   field: string,
+  what: string,
+  ok: (v: unknown) => boolean,
 ): ValidationError | null {
-  if (value !== undefined && typeof value !== "string") {
-    return { field, message: `${field} must be a string` };
+  if (value !== undefined && !ok(value)) {
+    return { field, message: `${field} must be ${what}` };
   }
   return null;
 }
 
-/**
- * Validate that a field is a boolean.
- */
+/** Validate that a field is a string. */
+export function validateString(
+  value: unknown,
+  field: string,
+): ValidationError | null {
+  return validateTypeOf(value, field, "a string", (v) => typeof v === "string");
+}
+
+/** Validate that a field is a boolean. */
 export function validateBoolean(
   value: unknown,
   field: string,
 ): ValidationError | null {
-  if (value !== undefined && typeof value !== "boolean") {
-    return { field, message: `${field} must be a boolean` };
-  }
-  return null;
+  return validateTypeOf(value, field, "a boolean", (v) => typeof v === "boolean");
 }
 
 /**
@@ -396,10 +397,7 @@ export function validateArray(
   value: unknown,
   field: string,
 ): ValidationError | null {
-  if (value !== undefined && !Array.isArray(value)) {
-    return { field, message: `${field} must be an array` };
-  }
-  return null;
+  return validateTypeOf(value, field, "an array", Array.isArray);
 }
 
 /**
@@ -417,39 +415,44 @@ export function validateOneOf<T>(
 }
 
 /**
- * Validate that a file exists.
+ * Check that a path is there and is the kind of thing expected.
+ *
+ * One `stat`, so the two callers below cannot disagree about what a missing
+ * path means. A failed `stat` is reported as not found rather than as the wrong
+ * kind, because that is what it is.
  */
-export async function validateFileExists(
+async function validatePathIs(
   path: string,
   field: string,
+  kind: "file" | "directory",
+  ok: (info: { isFile: boolean; isDirectory: boolean }) => boolean,
 ): Promise<ValidationError | null> {
   try {
     const info = await stat(path);
-    if (!info.isFile) {
-      return { field, message: `${field} must be a file, not a directory` };
+    if (!ok(info)) {
+      const other = kind === "file" ? "directory" : "file";
+      return { field, message: `${field} must be a ${kind}, not a ${other}` };
     }
     return null;
   } catch {
-    return { field, message: `${field} file not found: ${path}` };
+    return { field, message: `${field} ${kind} not found: ${path}` };
   }
 }
 
-/**
- * Validate that a directory exists.
- */
-export async function validateDirectoryExists(
+/** Validate that a file exists. */
+export function validateFileExists(
   path: string,
   field: string,
 ): Promise<ValidationError | null> {
-  try {
-    const info = await stat(path);
-    if (!info.isDirectory) {
-      return { field, message: `${field} must be a directory, not a file` };
-    }
-    return null;
-  } catch {
-    return { field, message: `${field} directory not found: ${path}` };
-  }
+  return validatePathIs(path, field, "file", (info) => info.isFile);
+}
+
+/** Validate that a directory exists. */
+export function validateDirectoryExists(
+  path: string,
+  field: string,
+): Promise<ValidationError | null> {
+  return validatePathIs(path, field, "directory", (info) => info.isDirectory);
 }
 
 // =============================================================================
@@ -972,6 +975,7 @@ export const DENO_ONLY_COMPILER_OPTIONS: Readonly<Record<string, string>> = {
   jsxFragmentFactory: "meaningless without a jsx mode this does not forward",
 };
 
+/** Compiler options for a dnt build, from the distribution's own settings. */
 export function dntCompilerOptions(
   config: Readonly<Record<string, unknown>>,
 ): Record<string, unknown> {
